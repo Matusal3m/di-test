@@ -1,17 +1,13 @@
 import "reflect-metadata";
-import { Container, DI } from "./core";
+import { DI } from "./core";
 
 export function Injectable() {
-  return (target: any) => {
-    Container.registerClass(target);
-  };
+  return (_: any) => {};
 }
 
 export function Inject() {
   return (target: any) => {
-    Container.registerClass(target);
-    console.log({
-      params: Reflect.getMetadata("design:paramkeys", target),
-    });
+    const instance = DI.new(target);
+    instance.main();
   };
 }

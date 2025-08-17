@@ -1,10 +1,19 @@
 import "reflect-metadata";
-import type { Foo } from "./param-classes.js";
-import { Inject } from "./decorators.js";
+import { Bar, Foo } from "./param-classes.ts";
+import { Inject } from "./decorators.ts";
 
+function logChecker(value: any, label: string, className: string) {
+  if (value) {
+    console.log(`\n[PASSED] ${label}:${value} at ${className}`);
+    return;
+  }
+  console.log(`\n[ERROR DETECTED] ${label}:${value} at ${className}`);
+}
+
+@Inject()
 class classWithoutParams {
   main() {
-    console.log("[PASSED] log from classWithoutParams");
+    logChecker(true, "log", "classWithoutParams");
   }
 }
 
@@ -12,16 +21,14 @@ class classWithoutParams {
 class classWithTwoClassParams {
   constructor(
     private foo1: Foo,
-    private foo2: Foo,
+    private bar1: Bar,
   ) {}
 
   main() {
-    console.log("[PASSED] log from classWithTwoClassParams");
-
-    if (!this) throw new Error("[ERROR]: NO THIS");
-
-    this.foo1.ok("classWithTwoClassParams", "foo1");
-    this.foo2.ok("classWithTwoClassParams", "foo2");
+    logChecker(this, "this", "classWithTwoClassParams");
+    logChecker(this.foo1, "foo1", "classWithTwoClassParams");
+    logChecker(this.foo1.bar, "foo1.bar", "classWithTwoClassParams");
+    logChecker(this.bar1, "bar1", "classWithTwoClassParams");
   }
 }
 
@@ -33,16 +40,13 @@ class classWithTwoPrimitiveParams {
   ) {}
 
   main() {
-    console.log("[PASSED] log from classWithTwoPrimitiveParams");
-
-    if (!this) throw new Error("[ERROR]: NO THIS");
-
-    console.log(
-      `All ok with foo ${this.foo} and bar ${this.bar} at classWithTwoPrimitiveParams`,
-    );
+    logChecker(this, "this", "classWithTwoPrimitiveParams");
+    logChecker(this.foo, "foo", "classWithTwoPrimitiveParams");
+    logChecker(this.bar, "bar", "classWithTwoPrimitiveParams");
   }
 }
 
+@Inject()
 class classWithOneClassParamAndOnePrimitiveParam {
   constructor(
     private foo: Foo,
@@ -50,17 +54,18 @@ class classWithOneClassParamAndOnePrimitiveParam {
   ) {}
 
   main() {
-    console.log("[PASSED] log from classWithOneClassParamAndOnePrimitiveParam");
-
-    if (!this) throw new Error("[ERROR]: NO THIS");
-
-    this.foo.ok("classWithOneClassParamAndOnePrimitiveParam", "foo");
-    console.log(
-      `All ok with bar ${this.bar} at classWithOneClassParamAndOnePrimitiveParam`,
+    logChecker(this, "this", "classWithOneClassParamAndOnePrimitiveParam");
+    logChecker(this.foo, "foo", "classWithOneClassParamAndOnePrimitiveParam");
+    logChecker(
+      this.foo.bar,
+      "foo.bar",
+      "classWithOneClassParamAndOnePrimitiveParam",
     );
+    logChecker(this.bar, "bar", "classWithOneClassParamAndOnePrimitiveParam");
   }
 }
 
+@Inject()
 class classWithTwoParamsSettedInTheConstructorDeclaretion {
   constructor(
     private foo: string = "string value",
@@ -68,18 +73,25 @@ class classWithTwoParamsSettedInTheConstructorDeclaretion {
   ) {}
 
   main() {
-    console.log(
-      "[PASSED] log from classWithTwoParamsSettedInTheConstructorDeclaretion",
+    logChecker(
+      this,
+      "this",
+      "classWithTwoParamsSettedInTheConstructorDeclaretion",
     );
-
-    if (!this) throw new Error("[ERROR]: NO THIS");
-
-    console.log(
-      `All ok with foo ${this.foo} and bar ${this.bar} at classWithTwoParamsSettedInTheConstructorDeclaretion`,
+    logChecker(
+      this.foo,
+      "foo",
+      "classWithTwoParamsSettedInTheConstructorDeclaretion",
+    );
+    logChecker(
+      this.bar,
+      "bar",
+      "classWithTwoParamsSettedInTheConstructorDeclaretion",
     );
   }
 }
 
+@Inject()
 class classWithTwoParamsSettedInTheConstructorScope {
   constructor(
     private foo: string,
@@ -90,14 +102,16 @@ class classWithTwoParamsSettedInTheConstructorScope {
   }
 
   main() {
-    console.log(
-      "[PASSED] log from classWithTwoParamsSettedInTheConstructorScope",
+    logChecker(this, "this", "classWithTwoParamsSettedInTheConstructorScope");
+    logChecker(
+      this.foo,
+      "foo",
+      "classWithTwoParamsSettedInTheConstructorScope",
     );
-
-    if (!this) throw new Error("[ERROR]: NO THIS");
-
-    console.log(
-      `All ok with foo ${this.foo} and bar ${this.bar} at classWithTwoParamsSettedInTheConstructorScope`,
+    logChecker(
+      this.bar,
+      "bar",
+      "classWithTwoParamsSettedInTheConstructorScope",
     );
   }
 }

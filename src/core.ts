@@ -1,51 +1,18 @@
-export class Container {
-  private static instancesMap = new Map<any, any>();
-
-  static registerClass(targetFromDecorator: any) {
-    Reflect.defineMetadata(
-      targetFromDecorator.prototype,
-      targetFromDecorator,
-      Container,
-    );
-  }
-
-  static getClass(key: any) {
-    return Reflect.getMetadata(key, this);
-  }
-
-  static registerInstance(key: any, value: any) {
-    this.instancesMap.set(key, value);
-  }
-
-  static getInstance(key: any) {
-    return this.instancesMap.get(key);
-  }
-
-  static getAllClasses() {
-    const keys = Reflect.getMetadataKeys(Container);
-
-    return keys.map((key) => this.getClass(key));
-  }
-}
-
 export class DI {
   static new(target: any): any {
-    const instantiableClass = DI.getInstantiableClass(target);
-    const params = DI.getParams(instantiableClass);
+    const params = DI.getParams(target);
 
     if (!params) {
-      return Reflect.construct(instantiableClass, []);
+      return Reflect.construct(target, []);
     }
 
     const instantiatedParams = params.map(DI.instantiateAndDIParam);
 
-    return Reflect.construct(instantiableClass, instantiatedParams);
+    return Reflect.construct(target, instantiatedParams);
   }
 
-  private static instantiateAndDIParam(rawParam: any) {
-    const param = DI.getInstantiableClass(rawParam);
-
-    console.log(Object.hasOwn(rawParam, "prototype"));
+  private static instantiateAndDIParam(param: any) {
+    if (!param) return;
 
     const hasParams = DI.getParams(param);
 
@@ -54,10 +21,6 @@ export class DI {
     }
 
     return Reflect.construct(param, []);
-  }
-
-  private static getInstantiableClass(target: any) {
-    return Container.getClass(target.prototype);
   }
 
   private static getParams(target: any): Array<any> {
