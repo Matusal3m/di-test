@@ -1,0 +1,20 @@
+{
+  "name": "di-damex",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev:node": "nodemon --watch src/ -e ts --exec \"tsc && node --no-warnings dist/index.js\"",
+    "dev:bun": "bun --watch src/index.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "nodemon": "^3.1.10"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "reflect-metadata": "^0.2.2"
+  }
+}
